@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⌨️ 타자연습 게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 800px;
+            width: 90%;
+        }
+
+        .game-title {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .text-display-area {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .text-label {
+            text-align: center;
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+        }
+
+        .target-text {
+            text-align: center;
+            font-size: 1.5em;
+            line-height: 1.6;
+            letter-spacing: 0.5px;
+            word-break: keep-all;
+        }
+
+        .target-text span {
+            position: relative;
+        }
+
+        .target-text span.correct {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .target-text span.incorrect {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.2);
+            animation: shake 0.3s;
+        }
+
+        .target-text span.current {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            padding: 2px 4px;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .input-area {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .input-area:focus-within {
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        #typingInput {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 1.2em;
+            font-family: 'Arial', sans-serif;
+        }
+
+        #typingInput::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .round-progress {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .round-progress h3 {
+            font-size: 1em;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .round-number {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .progress-bar-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            height: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #4ade80, #fbbf24);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .round-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .round-stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .round-stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85em;
+        }
+
+        .round-stat-value {
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .btn-primary {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .overlay-content {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .overlay-content h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .overlay-content p {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .result-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .result-value {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .new-record {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .perfect-accuracy {
+            animation: rainbow 2s linear infinite;
+        }
+
+        @keyframes rainbow {
+            0% { color: #ff6b6b; }
+            20% { color: #fbbf24; }
+            40% { color: #4ade80; }
+            60% { color: #60a5fa; }
+            80% { color: #a78bfa; }
+            100% { color: #ff6b6b; }
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+            }
+
+            .game-title {
+                font-size: 1.8em;
+            }
+
+            .target-text {
+                font-size: 1.2em;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons-container {
+                flex-direction: column;
+            }
+
+            .btn {
+                min-height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 시작 오버레이 -->
+    <div class="overlay" id="startOverlay">
+        <div class="overlay-content">
+            <h2>⌨️ 타자연습 게임</h2>
+            <p>제시된 글귀를 정확하고 빠르게 입력하세요!</p>
+            <p style="font-size: 0.9em; color: rgba(255, 255, 255, 0.7);">
+                15번의 라운드를 완료하여<br>평균 속도와 정확도를 측정합니다
+            </p>
+            <button class="btn btn-primary" onclick="startGame()" style="margin-top: 20px; width: 100%;">
+                🎮 게임 시작
+            </button>
+        </div>
+    </div>
+
+    <!-- 결과 오버레이 -->
+    <div class="overlay hidden" id="resultOverlay">
+        <div class="overlay-content">
+            <h2 id="resultTitle">🎉 완료!</h2>
+            <div id="resultContent"></div>
+            <button class="btn btn-primary" onclick="restartGame()" style="margin-top: 20px; width: 100%;">
+                🔄 다시 하기
+            </button>
+        </div>
+    </div>
+
+    <!-- 게임 컨테이너 -->
+    <div class="game-container">
+        <h1 class="game-title">⌨️ 타자연습 게임</h1>
+
+        <!-- 글귀 표시 영역 -->
+        <div class="text-display-area">
+            <div class="text-label">타이핑할 문장</div>
+            <div class="target-text" id="targetText">게임 시작을 눌러주세요</div>
+        </div>
+
+        <!-- 입력 영역 -->
+        <div class="input-area">
+            <input 
+                type="text" 
+                id="typingInput" 
+                placeholder="여기에 입력하세요..." 
+                disabled
+                autocomplete="off"
+                spellcheck="false"
+            >
+        </div>
+
+        <!-- 실시간 통계 -->
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-label">⏱️ 타이머</div>
+                <div class="stat-value" id="timer">0.0s</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">⚡ WPM</div>
+                <div class="stat-value" id="wpm">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">🎯 정확도</div>
+                <div class="stat-value" id="accuracy">100%</div>
+            </div>
+        </div>
+
+        <!-- 라운드 진행 상황 -->
+        <div class="round-progress">
+            <h3>📊 진행 상황</h3>
+            <div class="round-number">
+                라운드 <span id="currentRound">0</span> / 15
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="round-stats">
+                <div class="round-stat-item">
+                    <div class="round-stat-label">평균 WPM</div>
+                    <div class="round-stat-value" id="avgWPM">0</div>
+                </div>
+                <div class="round-stat-item">
+                    <div class="round-stat-label">평균 정확도</div>
+                    <div class="round-stat-value" id="avgAccuracy">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 버튼 -->
+        <div class="buttons-container">
+            <button class="btn btn-primary" id="startBtn" onclick="startGame()">🎮 게임 시작</button>
+            <button class="btn btn-secondary" id="restartBtn" onclick="restartGame()">🔄 다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        // 글귀 데이터 세트
+        const texts = [
+            // 짧은 단어 (5-10자)
+            "안녕하세요",
+            "감사합니다",
+            "사랑해요",
+            "행복하세요",
+            "좋은하루",
+            "환영합니다",
+            "축하해요",
+            "화이팅",
+            
+            // 중간 문장 (15-30자)
+            "오늘은 날씨가 정말 좋네요",
+            "꾸준한 노력이 성공을 만듭니다",
+            "당신은 할 수 있습니다",
+            "매일 조금씩 성장하는 것이 중요해요",
+            "긍정적인 마음이 기적을 만듭니다",
+            "타자 연습을 통해 실력을 키워보세요",
+            "오늘 하루도 수고 많으셨습니다",
+            "건강이 가장 소중한 자산입니다",
+            "새로운 도전은 언제나 설렙니다",
+            "함께하면 더 큰 힘이 됩니다",
+            
+            // 긴 문장 (40-100자)
+            "꾸준한 연습을 통해 타자 실력을 향상시킬 수 있습니다. 매일 조금씩 연습하는 습관이 중요합니다.",
+            "키보드를 보지 않고 타이핑하는 것을 블라인드 터치라고 합니다. 이것을 익히면 작업 효율이 크게 향상됩니다.",
+            "타이핑 속도도 중요하지만 정확도가 더 중요합니다. 빠르게 치되 실수를 줄이는 것이 핵심입니다.",
+            "손가락을 올바른 위치에 두고 연습하면 더 빠르고 정확하게 입력할 수 있습니다. 홈 포지션을 기억하세요.",
+            "인내심을 가지고 꾸준히 연습하면 반드시 실력이 늡니다. 포기하지 마세요.",
+            "컴퓨터 사용이 일상화된 현대 사회에서 타이핑 능력은 필수 기술입니다.",
+            "처음에는 느려도 괜찮습니다. 정확성에 집중하다 보면 속도는 자연스럽게 따라옵니다.",
+            "타자 연습은 단순히 기술을 넘어 집중력과 인내심을 기르는 훈련이기도 합니다.",
+            "하루 10분씩만 꾸준히 연습해도 한 달 후에는 눈에 띄는 실력 향상을 경험할 수 있습니다.",
+            "실수를 두려워하지 마세요. 실수는 배움의 과정입니다. 계속 도전하세요."
+        ];
+
+        // 게임 상태
+        let gameState = {
+            currentText: '',
+            startTime: null,
+            timerInterval: null,
+            isPlaying: false,
+            errors: 0,
+            totalKeystrokes: 0,
+            // 라운드 시스템
+            currentRound: 0,
+            totalRounds: 15,
+            roundResults: [], // 각 라운드 결과 저장
+            sessionBest: {
+                wpm: 0,
+                cpm: 0,
+                accuracy: 0
+            }
+        };
+
+        // DOM 요소
+        const elements = {
+            startOverlay: document.getElementById('startOverlay'),
+            resultOverlay: document.getElementById('resultOverlay'),
+            targetText: document.getElementById('targetText'),
+            typingInput: document.getElementById('typingInput'),
+            timer: document.getElementById('timer'),
+            wpm: document.getElementById('wpm'),
+            accuracy: document.getElementById('accuracy'),
+            currentRound: document.getElementById('currentRound'),
+            progressBar: document.getElementById('progressBar'),
+            avgWPM: document.getElementById('avgWPM'),
+            avgAccuracy: document.getElementById('avgAccuracy'),
+            startBtn: document.getElementById('startBtn'),
+            restartBtn: document.getElementById('restartBtn')
+        };
+
+        // 랜덤 글귀 선택
+        function getRandomText() {
+            return texts[Math.floor(Math.random() * texts.length)];
+        }
+
+        // 게임 시작
+        function startGame() {
+            elements.startOverlay.classList.add('hidden');
+            
+            // 게임 전체 초기화
+            gameState.currentRound = 0;
+            gameState.roundResults = [];
+            
+            startNewRound();
+        }
+
+        // 새 라운드 시작
+        function startNewRound() {
+            gameState.currentRound++;
+            
+            initRound();
+            updateRoundDisplay();
+            
+            elements.typingInput.disabled = false;
+            elements.typingInput.focus();
+            gameState.isPlaying = true;
+            
+            elements.startBtn.disabled = true;
+        }
+
+        // 라운드 초기화
+        function initRound() {
+            gameState.currentText = getRandomText();
+            gameState.startTime = null;
+            gameState.timerInterval = null;
+            gameState.isPlaying = false;
+            gameState.errors = 0;
+            gameState.totalKeystrokes = 0;
+            
+            elements.targetText.textContent = gameState.currentText;
+            elements.typingInput.value = '';
+            elements.timer.textContent = '0.0s';
+            elements.wpm.textContent = '0';
+            elements.accuracy.textContent = '100%';
+            
+            updateTargetTextDisplay();
+        }
+
+        // 라운드 표시 업데이트
+        function updateRoundDisplay() {
+            elements.currentRound.textContent = gameState.currentRound;
+            
+            const progress = (gameState.currentRound / gameState.totalRounds) * 100;
+            elements.progressBar.style.width = progress + '%';
+            
+            // 평균 통계 계산 및 표시
+            if (gameState.roundResults.length > 0) {
+                const avgWPM = gameState.roundResults.reduce((sum, r) => sum + r.wpm, 0) / gameState.roundResults.length;
+                const avgAccuracy = gameState.roundResults.reduce((sum, r) => sum + r.accuracy, 0) / gameState.roundResults.length;
+                
+                elements.avgWPM.textContent = avgWPM.toFixed(1);
+                elements.avgAccuracy.textContent = avgAccuracy.toFixed(1) + '%';
+            }
+        }
+
+        // 타이머 시작
+        function startTimer() {
+            gameState.startTime = Date.now();
+            gameState.timerInterval = setInterval(updateTimer, 100);
+        }
+
+        // 타이머 업데이트
+        function updateTimer() {
+            const elapsed = (Date.now() - gameState.startTime) / 1000;
+            elements.timer.textContent = elapsed.toFixed(1) + 's';
+            updateStats();
+        }
+
+        // 통계 업데이트
+        function updateStats() {
+            const elapsed = (Date.now() - gameState.startTime) / 1000;
+            const userInput = elements.typingInput.value;
+            
+            // WPM 계산
+            const wpmValue = calculateWPM(userInput.length, elapsed);
+            elements.wpm.textContent = wpmValue.toFixed(1);
+            
+            // 정확도 계산
+            const accuracyValue = calculateAccuracy(userInput);
+            elements.accuracy.textContent = accuracyValue.toFixed(1) + '%';
+        }
+
+        // WPM 계산
+        function calculateWPM(characters, seconds) {
+            if (seconds === 0) return 0;
+            return (characters / 5) / (seconds / 60);
+        }
+
+        // CPM 계산
+        function calculateCPM(characters, seconds) {
+            if (seconds === 0) return 0;
+            return characters / (seconds / 60);
+        }
+
+        // 정확도 계산
+        function calculateAccuracy(userInput) {
+            if (userInput.length === 0) return 100;
+            
+            let correctChars = 0;
+            for (let i = 0; i < userInput.length; i++) {
+                if (userInput[i] === gameState.currentText[i]) {
+                    correctChars++;
+                }
+            }
+            
+            return (correctChars / userInput.length) * 100;
+        }
+
+        // 타겟 텍스트 표시 업데이트
+        function updateTargetTextDisplay() {
+            const userInput = elements.typingInput.value;
+            const targetChars = gameState.currentText.split('');
+            
+            const html = targetChars.map((char, index) => {
+                let className = '';
+                
+                if (index < userInput.length) {
+                    if (userInput[index] === char) {
+                        className = 'correct';
+                    } else {
+                        className = 'incorrect';
+                    }
+                } else if (index === userInput.length) {
+                    className = 'current';
+                }
+                
+                return `<span class="${className}">${char}</span>`;
+            }).join('');
+            
+            elements.targetText.innerHTML = html;
+        }
+
+        // 입력 이벤트 처리
+        elements.typingInput.addEventListener('input', function(e) {
+            if (!gameState.isPlaying) return;
+            
+            // 첫 입력 시 타이머 시작
+            if (!gameState.startTime) {
+                startTimer();
+            }
+            
+            const userInput = e.target.value;
+            gameState.totalKeystrokes++;
+            
+            // 실시간 검증 및 표시 업데이트
+            updateTargetTextDisplay();
+            
+            // 오류 카운트
+            if (userInput.length > 0) {
+                const lastIndex = userInput.length - 1;
+                if (userInput[lastIndex] !== gameState.currentText[lastIndex]) {
+                    gameState.errors++;
+                }
+            }
+            
+            // 완료 체크
+            if (userInput === gameState.currentText) {
+                completeRound();
+            }
+        });
+
+        // 라운드 완료
+        function completeRound() {
+            gameState.isPlaying = false;
+            clearInterval(gameState.timerInterval);
+            
+            elements.typingInput.disabled = true;
+            
+            // 결과 계산
+            const elapsed = (Date.now() - gameState.startTime) / 1000;
+            const userInput = elements.typingInput.value;
+            
+            const wpm = calculateWPM(userInput.length, elapsed);
+            const cpm = calculateCPM(userInput.length, elapsed);
+            const accuracy = calculateAccuracy(userInput);
+            
+            // 라운드 결과 저장
+            gameState.roundResults.push({
+                round: gameState.currentRound,
+                wpm: wpm,
+                cpm: cpm,
+                accuracy: accuracy,
+                time: elapsed
+            });
+            
+            // 세션 최고 기록 업데이트
+            if (wpm > gameState.sessionBest.wpm) {
+                gameState.sessionBest.wpm = wpm;
+            }
+            if (cpm > gameState.sessionBest.cpm) {
+                gameState.sessionBest.cpm = cpm;
+            }
+            if (accuracy > gameState.sessionBest.accuracy) {
+                gameState.sessionBest.accuracy = accuracy;
+            }
+            
+            // 15라운드 완료 확인
+            if (gameState.currentRound >= gameState.totalRounds) {
+                showFinalResult();
+            } else {
+                showRoundResult(wpm, cpm, accuracy, elapsed);
+            }
+        }
+
+        // 라운드 결과 표시
+        function showRoundResult(wpm, cpm, accuracy, elapsed) {
+            let resultHTML = '';
+            
+            document.getElementById('resultTitle').innerHTML = '✅ 라운드 ' + gameState.currentRound + ' 완료!';
+            
+            resultHTML += `
+                <p style="margin-bottom: 20px; color: rgba(255, 255, 255, 0.8);">
+                    ${gameState.totalRounds - gameState.currentRound}개 라운드 남음
+                </p>
+                <div class="result-item">
+                    <span class="result-label">⏱️ 걸린 시간</span>
+                    <span class="result-value">${elapsed.toFixed(1)}초</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">⚡ WPM</span>
+                    <span class="result-value" style="color: #fbbf24;">${wpm.toFixed(1)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">📊 CPM</span>
+                    <span class="result-value">${cpm.toFixed(1)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">🎯 정확도</span>
+                    <span class="result-value ${accuracy === 100 ? 'perfect-accuracy' : ''}" style="color: #4ade80;">${accuracy.toFixed(1)}%</span>
+                </div>
+            `;
+            
+            if (accuracy === 100) {
+                resultHTML += '<p style="margin-top: 20px; color: #4ade80; font-weight: bold;">🏆 완벽합니다!</p>';
+            }
+            
+            document.getElementById('resultContent').innerHTML = resultHTML;
+            
+            // 버튼 텍스트 변경
+            document.querySelector('#resultOverlay .btn-primary').textContent = '➡️ 다음 라운드';
+            document.querySelector('#resultOverlay .btn-primary').onclick = nextRound;
+            
+            elements.resultOverlay.classList.remove('hidden');
+        }
+
+        // 다음 라운드
+        function nextRound() {
+            elements.resultOverlay.classList.add('hidden');
+            startNewRound();
+        }
+
+        // 최종 결과 표시
+        function showFinalResult() {
+            const avgWPM = gameState.roundResults.reduce((sum, r) => sum + r.wpm, 0) / gameState.roundResults.length;
+            const avgCPM = gameState.roundResults.reduce((sum, r) => sum + r.cpm, 0) / gameState.roundResults.length;
+            const avgAccuracy = gameState.roundResults.reduce((sum, r) => sum + r.accuracy, 0) / gameState.roundResults.length;
+            const totalTime = gameState.roundResults.reduce((sum, r) => sum + r.time, 0);
+            
+            const bestWPM = Math.max(...gameState.roundResults.map(r => r.wpm));
+            const bestAccuracy = Math.max(...gameState.roundResults.map(r => r.accuracy));
+            const perfectRounds = gameState.roundResults.filter(r => r.accuracy === 100).length;
+            
+            let resultHTML = '';
+            
+            document.getElementById('resultTitle').innerHTML = '🎉 모든 라운드 완료!';
+            
+            resultHTML += `
+                <p style="margin-bottom: 20px; color: rgba(255, 255, 255, 0.9); font-size: 1.1em;">
+                    ${gameState.totalRounds}개 라운드를 완주했습니다!
+                </p>
+                
+                <div style="background: rgba(255, 255, 255, 0.15); padding: 20px; border-radius: 15px; margin-bottom: 15px;">
+                    <h3 style="color: #fbbf24; margin-bottom: 15px; font-size: 1.3em;">📊 평균 통계</h3>
+                    <div class="result-item">
+                        <span class="result-label">⚡ 평균 WPM</span>
+                        <span class="result-value" style="color: #fbbf24; font-size: 1.4em;">${avgWPM.toFixed(1)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">📊 평균 CPM</span>
+                        <span class="result-value" style="color: #60a5fa;">${avgCPM.toFixed(1)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">🎯 평균 정확도</span>
+                        <span class="result-value" style="color: #4ade80; font-size: 1.4em;">${avgAccuracy.toFixed(1)}%</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">⏱️ 총 시간</span>
+                        <span class="result-value">${totalTime.toFixed(1)}초</span>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(255, 255, 255, 0.1); padding: 15px; border-radius: 15px; margin-bottom: 15px;">
+                    <h3 style="color: #a78bfa; margin-bottom: 10px;">🏆 최고 기록</h3>
+                    <div class="result-item">
+                        <span class="result-label">최고 WPM</span>
+                        <span class="result-value" style="color: #fbbf24;">${bestWPM.toFixed(1)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">최고 정확도</span>
+                        <span class="result-value" style="color: #4ade80;">${bestAccuracy.toFixed(1)}%</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">완벽한 라운드</span>
+                        <span class="result-value" style="color: #4ade80;">${perfectRounds}개</span>
+                    </div>
+                </div>
+            `;
+            
+            // 평가 메시지
+            let message = '';
+            if (avgAccuracy >= 98 && avgWPM >= 60) {
+                message = '🏆 놀라워요! 타자의 달인이시네요!';
+            } else if (avgAccuracy >= 95 && avgWPM >= 45) {
+                message = '🌟 훌륭해요! 실력이 뛰어나시네요!';
+            } else if (avgAccuracy >= 90 && avgWPM >= 30) {
+                message = '👍 잘하셨어요! 꾸준히 연습하세요!';
+            } else if (avgAccuracy >= 80) {
+                message = '💪 좋아요! 조금만 더 연습하면 더 나아질 거예요!';
+            } else {
+                message = '🌱 시작이 반이에요! 계속 도전하세요!';
+            }
+            
+            resultHTML += `<p style="margin-top: 20px; color: #fbbf24; font-weight: bold; font-size: 1.2em;">${message}</p>`;
+            
+            document.getElementById('resultContent').innerHTML = resultHTML;
+            
+            // 버튼 텍스트 복원
+            document.querySelector('#resultOverlay .btn-primary').textContent = '🔄 다시 시작';
+            document.querySelector('#resultOverlay .btn-primary').onclick = restartGame;
+            
+            elements.resultOverlay.classList.remove('hidden');
+            elements.startBtn.disabled = false;
+        }
+
+        // 게임 재시작
+        function restartGame() {
+            elements.resultOverlay.classList.add('hidden');
+            
+            // 게임 전체 초기화
+            gameState.currentRound = 0;
+            gameState.roundResults = [];
+            elements.avgWPM.textContent = '0';
+            elements.avgAccuracy.textContent = '0%';
+            elements.progressBar.style.width = '0%';
+            
+            startNewRound();
+        }
+
+        // 키보드 단축키
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && gameState.isPlaying) {
+                if (confirm('현재 라운드를 포기하고 처음부터 시작하시겠습니까?')) {
+                    elements.resultOverlay.classList.add('hidden');
+                    restartGame();
+                }
+            }
+        });
+
+        // 초기 로드
+        window.addEventListener('load', function() {
+            // 초기 표시만 설정
+            elements.currentRound.textContent = '0';
+            elements.avgWPM.textContent = '0';
+            elements.avgAccuracy.textContent = '0%';
+            elements.progressBar.style.width = '0%';
+        });
+    </script>
+</body>
+</html>
+
